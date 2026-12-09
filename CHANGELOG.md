@@ -1,3 +1,10 @@
+# [2.3.0](https://github.com/bullhorn/novo-design-tokens/compare/v2.2.0...v2.3.0) (2026-12-09)
+
+
+### Features
+
+* **release:** Publish to npm via trusted publishing ([#11](https://github.com/bullhorn/novo-design-tokens/issues/11)) ([fdf74df](https://github.com/bullhorn/novo-design-tokens/commit/fdf74df809714d581f414f56d6d893d67b557876))
+
 # [2.2.0](https://github.com/bullhorn/novo-design-tokens/compare/v2.1.0...v2.2.0) (2026-09-15)
 
 
