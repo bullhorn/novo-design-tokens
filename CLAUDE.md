@@ -83,6 +83,9 @@ emit a passthrough import). The `./css/*` wildcard serves extension-ful imports 
 
 - `npm test` (`test/build.test.mjs`): builds, snapshots outputs against `test/fixtures/`, asserts invariants
   (token counts, no unresolved refs, exports resolve). Intentional output change → update the fixtures.
-- CI runs `npm test` on PRs + feature pushes; release runs it first.
-- **Release**: semantic-release v25 on push to `main` (see `release.config.mjs`). Conventional commits drive
-  the bump; a `BREAKING CHANGE:` footer (or `type!:`) cuts a major.
+- CI (`ci.yml`) runs `npm test` on PRs (or manual dispatch); `pr-title.yml` lints PR titles. `release.yml` runs `npm test` before publishing.
+- **Release**: semantic-release v25 on push to `main` (see `release.config.mjs`), publishing via npm trusted
+  publishing (OIDC, no npm token). Manual "Run workflow" defaults to dry run. Conventional commits drive the
+  bump (default angular preset): `feat` → minor, `fix`/`perf` → patch, `chore`/`docs`/`ci`/etc. → none.
+  Only a `BREAKING CHANGE:` footer cuts a major — `type!:` alone is not parsed and releases nothing, even
+  though the PR-title lint accepts it.
