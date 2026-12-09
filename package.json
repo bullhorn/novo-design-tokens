@@ -4,6 +4,10 @@
   "description": "Design tokens for the Novo Design System",
   "homepage": "https://github.com/bullhorn/novo-design-tokens#readme",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bullhorn/novo-design-tokens.git"
+  },
   "engines": {
     "node": ">=22.14.0"
   },

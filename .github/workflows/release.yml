@@ -3,31 +3,75 @@ on:
   push:
     branches:
       - main
-      - next
-      - beta
-      - alpha
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        type: boolean
+        description: Dry Run (no tag, no publish)
+        default: true
+
+# One release at a time per branch. Dry runs get their own group so a queued dry run
+# can never replace (cancel) a queued real release.
+concurrency:
+  group: release-${{ github.ref }}-${{ inputs.dry-run && 'dry' || 'real' }}
+  cancel-in-progress: false
+
+permissions: {}
+
 jobs:
-  release:
-    name: Release
+  test:
+    name: Build & Test
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
-          fetch-depth: 0
           persist-credentials: false
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: '22' # matches package.json engines
+          cache: 'npm'
       - name: Install dependencies
         run: npm ci
       - name: Test
         run: npm test
+
+  release:
+    name: Release
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read # pushes use TOKEN_FOR_GITHUB, not GITHUB_TOKEN
+      id-token: write # npm trusted publishing (OIDC); no npm token secret
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          cache: 'npm'
+      # Skips dependency install hooks only. Our own build still runs here and again in
+      # `npm publish` (prepublishOnly/prepare), with publish credentials present.
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
       - name: Build
         run: npm run build
       - name: Release
         env:
           GITHUB_TOKEN: ${{ secrets.TOKEN_FOR_GITHUB }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npx semantic-release
+          DRY_RUN: ${{ inputs.dry-run && 'true' || 'false' }}
+        run: |
+          if [ "$DRY_RUN" = "true" ]; then
+            npx semantic-release --dry-run
+          else
+            npx semantic-release
+          fi
